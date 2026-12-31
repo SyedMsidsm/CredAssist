@@ -17,9 +17,10 @@ For each message the engine:
 2. asks the AI to sort it: question, urgent, wants a person, or something else,
 3. searches the guides for the five closest sections,
 4. asks the AI to answer from those sections only,
-5. checks in code that every quote appears word for word in the section it names.
+5. checks in code that every quote is made of whole sentences or lines from the section it names.
 
-If a step fails, or the AI is down, the message goes to staff.
+If the AI can't answer from the guides, or is down, the message goes to staff. While staff have a chat,
+the AI only watches for an emergency.
 
 ## Measured results (31 December 2026)
 
@@ -34,6 +35,10 @@ If a step fails, or the AI is down, the message goes to staff.
 
 Read this with care. Twenty questions is a small set, and the same person wrote the guides and the
 questions. The details are in [results](results/).
+
+After this run, a review led to a stricter quote check and some corrected bank policies. Running the
+same questions again gave 19 of 20; the one miss expects a tax limit that was removed. That second run
+is only a check that nothing broke. The questions were no longer unseen, so 18 of 20 is the score.
 
 ## Run it
 

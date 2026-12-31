@@ -2,12 +2,18 @@
 import hashlib
 import hmac
 import secrets
+import threading
 
 from .db import Db
 
 
+# each hash needs 16 MB, and the free server has little to spare
+_HASHING = threading.BoundedSemaphore(2)
+
+
 def _scrypt(password: str, salt: bytes) -> bytes:
-    return hashlib.scrypt(password.encode("utf-8"), salt=salt, n=2**14, r=8, p=1)
+    with _HASHING:
+        return hashlib.scrypt(password.encode("utf-8"), salt=salt, n=2**14, r=8, p=1)
 
 
 def hash_password(password: str) -> str:

@@ -14,16 +14,23 @@ from server import auth, limits
 from server.app import create_app
 from server.db import Db
 
-URL = os.environ.get("TEST_DATABASE_URL", "postgresql://postgres:postgres@localhost:55432/postgres")
+# its own database, because the tests wipe it
+URL = os.environ.get("TEST_DATABASE_URL", "postgresql://postgres:postgres@localhost:55432/credassist_test")
 SECTION = load_sections("content")[0]
 
 
 class FakeEngine:
     def __init__(self):
         self.next, self.asked, self.summaries = None, [], "Member needs help."
+        self.urgent, self.during = False, None
+
+    def is_urgent(self, history, message):
+        return self.urgent
 
     def reply(self, history, message):
         self.asked.append((list(history), message))
+        if self.during:
+            self.during()
         return self.next or Reply("Scores run from 300 to 900.", "Check your report.",
                                   (ShownQuote("Scores run from 300 to 900.", SECTION),))
 
@@ -35,8 +42,12 @@ class FakeEngine:
 
 @pytest.fixture(scope="session")
 def database():
+    server, _, name = URL.rpartition("/")
     try:
-        with psycopg.connect(URL, connect_timeout=3) as conn:
+        with psycopg.connect(f"{server}/postgres", connect_timeout=3, autocommit=True) as conn:
+            if not conn.execute("SELECT 1 FROM pg_database WHERE datname = %s", (name,)).fetchone():
+                conn.execute(f'CREATE DATABASE "{name}"')
+        with psycopg.connect(URL) as conn:
             conn.execute("DROP SCHEMA public CASCADE; CREATE SCHEMA public")
     except psycopg.OperationalError:
         if os.environ.get("REQUIRE_DB"):
@@ -96,10 +107,9 @@ def test_answer_is_stored_with_its_quote(client):
     assert cases(client) == []
 
 
-def test_private_numbers_are_masked_before_saving(client, engine):
+def test_private_numbers_are_masked_before_saving(client):
     view = ask(client, "my PAN is ABCDE1234F")
     assert view["messages"][0]["text"] == "my PAN is [PAN hidden]"
-    assert engine.asked[0][1] == "my PAN is [PAN hidden]"
 
 
 def test_case_opens_and_ai_stays_quiet_until_it_closes(client, engine):
@@ -240,3 +250,78 @@ def test_every_view_address_serves_the_web_app(db, engine, tmp_path):
     for path in ("/", "/chat", "/staff"):
         assert "web app" in web.get(path).text, path
     assert web.get("/api/nothing").status_code == 404
+
+
+def test_sign_in_tries_are_limited_per_email_even_from_new_addresses(db, engine, monkeypatch):
+    monkeypatch.setattr(limits, "LOGINS_AN_HOUR", 2)
+    app = create_app(db, engine, secure_cookies=False)
+    codes = [
+        TestClient(app, client=(f"10.0.0.{n}", 1)).post(
+            "/api/login", json={"email": "s@x.example", "password": "guess"}).status_code
+        for n in range(3)
+    ]
+    assert codes == [401, 401, 429]
+
+
+def test_demos_have_a_limit_for_the_whole_site(db, engine, monkeypatch):
+    monkeypatch.setattr(limits, "SITE_DEMOS_AN_HOUR", 2)
+    app = create_app(db, engine, secure_cookies=False)
+    codes = [TestClient(app, client=(f"10.0.1.{n}", 1)).post("/api/demo").status_code for n in range(3)]
+    assert codes == [200, 200, 429]
+
+
+def test_urgent_message_in_an_open_case_marks_it_urgent_and_shows_the_safety_text(client, engine):
+    client.post("/api/chat/person")
+    engine.urgent = True
+    view = ask(client, "money was stolen from my account")
+    assert "1930" in view["messages"][-1]["text"]
+    (case,) = cases(client)
+    assert (case["reason"], case["summary"]) == ("urgent", "money was stolen from my account")
+
+
+def test_limit_message_says_what_to_do_about_stolen_money(client, monkeypatch):
+    monkeypatch.setattr(limits, "DEMO_QUESTIONS_A_DAY", 0 + 1)
+    ask(client)
+    assert "1930" in ask(client, "money gone")["messages"][-1]["text"]
+
+
+def test_messages_per_chat_are_limited_even_with_a_case_open(client, monkeypatch):
+    monkeypatch.setattr(limits, "MESSAGES_A_DAY", 2)
+    client.post("/api/chat/person")
+    codes = [client.post("/api/chat/messages", json={"text": "hi"}).status_code for _ in range(3)]
+    assert codes == [200, 200, 429]
+
+
+def test_questions_are_limited_per_address_across_demos(new_client, client, engine, monkeypatch):
+    monkeypatch.setattr(limits, "ADDRESS_QUESTIONS_A_DAY", 1)
+    ask(client)
+    other = new_client()
+    other.post("/api/demo")
+    assert ask(other)["with_staff"] and len(engine.asked) == 1
+
+
+def test_a_trusted_header_names_the_visitor(db, engine, monkeypatch):
+    monkeypatch.setattr(limits, "DEMOS_AN_HOUR", 1)
+    app = create_app(db, engine, secure_cookies=False, address_header="cf-connecting-ip")
+    codes = [TestClient(app).post("/api/demo", headers={"cf-connecting-ip": "1.1.1.1", "x-forwarded-for": f"9.9.9.{n}"}).status_code
+             for n in range(2)]
+    assert codes == [200, 429]
+
+
+def test_a_late_ai_answer_is_not_posted_over_staff(client, engine, db):
+    def staff_takes_over():
+        client.post("/api/chat/person")
+    engine.during = staff_takes_over
+    view = ask(client, "slow question")
+    assert [m["role"] for m in view["messages"]] == ["member", "assistant"]
+    assert "passed this to a person" in view["messages"][-1]["text"]
+
+
+def test_engine_gets_the_message_before_masking_lengthens_it(client, engine):
+    text = ("ABCDE1234F " * 90).strip()
+    ask(client, text)
+    assert engine.asked[0][1] == text
+
+
+def test_very_large_bodies_are_refused(client):
+    assert client.post("/api/login", json={"email": "a" * 20000, "password": "x"}).status_code == 413

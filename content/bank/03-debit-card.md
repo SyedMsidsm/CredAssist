@@ -102,13 +102,13 @@ You get your new PIN the same day.
 
 ### Standard Debit Card
 - Annual fee: ₹200 (waived if quarterly average balance > ₹10,000)
-- Domestic transactions only
+- International use is off until you switch it on
 - Standard transaction limits
 - Basic insurance cover: ₹1 lakh
 
 ### Premium Debit Card
 - Annual fee: ₹750 (waived if quarterly average balance > ₹50,000)
-- International transactions enabled
+- International use is off until you switch it on
 - Higher transaction limits
 - Comprehensive insurance: ₹5 lakhs
 - Airport lounge access: 4 visits per year
@@ -143,7 +143,7 @@ You get your new PIN the same day.
 
 3. **Apply for replacement**
    - Via net banking or branch visit
-   - Fee: ₹200 (debited from account)
+   - Fee: ₹200 for a regular card, ₹500 for a premium card (debited from account)
 
 ## Card Expiry and Renewal
 - Cards valid for 3 years

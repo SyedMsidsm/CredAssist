@@ -47,7 +47,7 @@ export function Messages({ messages, mine, waiting, children }: {
               <blockquote key={index}>
                 "{quote.text}"
                 <cite>
-                  From our guide "{quote.guide}"
+                  From our guide "{quote.guide}: {quote.heading}"
                   {quote.sources.map((source) => (
                     <span key={source.url}>
                       Official source:{" "}

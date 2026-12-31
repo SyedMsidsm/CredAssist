@@ -1,13 +1,17 @@
 """What happens when a member or a staff person does something in a chat."""
 from credassist.ai import AiUnavailable
-from credassist.clean import clean_message, mask_private
-from credassist.engine import Reply, Turn
+from credassist.clean import clean_message, mask_private, tidy
+from credassist.engine import SAFETY, URGENT, Reply, Turn
 
 from . import limits
 from .db import Db
 
 LIMIT_REACHED = ("Today's limit for AI answers is reached, so I've passed this to a person. "
-                 "They'll reply here.")
+                 "They'll reply here.\n\n" + SAFETY)
+
+
+class TooMany(RuntimeError):
+    pass
 
 
 class ChatService:
@@ -20,24 +24,46 @@ class ChatService:
         case = self.db.open_case(chat_id)
         return {"messages": self.db.messages(chat_id), "with_staff": case is not None}
 
-    def member_message(self, member: dict, text: str) -> None:
-        text = clean_message(text)  # masked before it is saved or sent anywhere
+    def member_message(self, member: dict, text: str, address: str) -> None:
+        raw = tidy(text)  # the engine masks it again before the AI sees it
+        stored = clean_message(text)  # masked before it is saved
         chat_id = self.db.chat_for(member)
+        self._count(chat_id)
         history = self._history(chat_id)
-        self.db.add_message(chat_id, "member", text)
+        self.db.add_message(chat_id, "member", stored)
         self._tell(member["space_id"], member["id"])
-        if self.db.open_case(chat_id):
-            return  # the AI stays quiet while staff have it
-        if not limits.may_ask(self.db, member):
+
+        case = self.db.open_case(chat_id)
+        if case:  # staff have it: the AI only watches for an emergency
+            if (case["reason"] != "urgent" and limits.may_ask(self.db, member, address)
+                    and self.engine.is_urgent(history, raw)):
+                self._make_urgent(member, case, stored)
+            return
+
+        if not limits.may_ask(self.db, member, address):
             self.db.add_message(chat_id, "assistant", LIMIT_REACHED)
-            self.db.new_case(member["space_id"], chat_id, "limit_reached", text)
+            self.db.new_case(member["space_id"], chat_id, "limit_reached", stored)
         else:
-            reply = self.engine.reply(history, text)
+            reply = self.engine.reply(history, raw)
+            case = self.db.open_case(chat_id)
+            if case:  # a person was asked for while the AI was thinking
+                if reply.staff_reason == "urgent":
+                    self._make_urgent(member, case, stored)
+                return
             self.db.add_message(chat_id, "assistant", reply.text, reply.next_step, _quotes(reply))
             if reply.staff_reason:
                 self.db.new_case(member["space_id"], chat_id, reply.staff_reason,
                                  self._summary(chat_id, reply.staff_reason))
         self._tell(member["space_id"], member["id"])
+
+    def _make_urgent(self, member: dict, case: dict, stored: str) -> None:
+        self.db.make_urgent(case["id"], stored)
+        self.db.add_message(case["chat_id"], "assistant", URGENT)
+        self._tell(member["space_id"], member["id"])
+
+    def _count(self, chat_id: int) -> None:
+        if not limits.may_send(self.db, chat_id):
+            raise TooMany("Too many messages in this chat today. Try again tomorrow.")
 
     def ask_for_person(self, member: dict) -> None:
         chat_id = self.db.chat_for(member)
@@ -50,7 +76,9 @@ class ChatService:
         self._tell(member["space_id"], member["id"])
 
     def staff_reply(self, staff: dict, case: dict, text: str) -> None:
-        self.db.add_message(case["chat_id"], "staff", clean_message(text))
+        stored = clean_message(text)
+        self._count(case["chat_id"])
+        self.db.add_message(case["chat_id"], "staff", stored)
         self.db.set_case_state(staff["space_id"], case["id"], "with_staff")
         self._tell(staff["space_id"], self.db.chat_member(case["chat_id"]))
 

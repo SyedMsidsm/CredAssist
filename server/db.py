@@ -107,6 +107,9 @@ class Db:
             "SELECT c.*, u.name AS member FROM cases c JOIN chats h ON h.id = c.chat_id "
             "JOIN users u ON u.id = h.member_id WHERE c.space_id = %s AND c.id = %s", (space_id, case_id))
 
+    def make_urgent(self, case_id: int, summary: str) -> None:
+        self.run("UPDATE cases SET reason = 'urgent', summary = %s WHERE id = %s", (summary, case_id))
+
     def set_case_state(self, space_id: int, case_id: int, state: str) -> None:
         self.run("UPDATE cases SET state = %s WHERE space_id = %s AND id = %s", (state, space_id, case_id))
 

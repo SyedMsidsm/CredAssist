@@ -1,0 +1,22 @@
+# One free web service. "sync: false" values are typed into Render by hand and never stored here.
+services:
+  - type: web
+    name: credassist
+    runtime: docker
+    plan: free
+    region: singapore
+    healthCheckPath: /api/health
+    envVars:
+      - key: ADAPTION_API_KEY
+        sync: false
+      - key: DATABASE_URL
+        sync: false
+      # set by Render's edge, so a visitor cannot fake it. Check on the live service.
+      - key: ADDRESS_HEADER
+        value: cf-connecting-ip
+      - key: ADAPTION_MODEL
+        value: gemma-4-26b-a4b-it
+      - key: ADAPTION_BACKUP_MODEL
+        value: qwen4-35b-a3b
+      - key: SEARCH_CUTOFF
+        value: "0.40"

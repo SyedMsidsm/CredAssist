@@ -150,3 +150,21 @@ def test_summary_is_masked_and_uses_the_last_turns():
     text = Engine(ai, FakeIndex(), cutoff=0.3).summary(history)
     assert text == "Member asks about card [number hidden]."
     assert "4111" not in ai.seen[0]
+
+
+@pytest.mark.parametrize("quote, section_text, real", [
+    ("lower or reduce your score", "Checking does not lower or reduce your score.", False),
+    ("premature closure allowed", "- No premature closure allowed", False),
+    ("be rejected just because they have no history", "They should not be rejected just because they have no history.", False),
+    ("No premature closure allowed", "- No premature closure allowed", True),
+    ("Pay every bill on time.", "Borrow little. Pay every bill on time. Keep card use low.", True),
+    ("Borrow little. Pay every bill on time.", "Borrow little. Pay every bill on time. Keep card use low.", True),
+    ("Submit the account form", "1. Submit the account form", True),
+])
+def test_quote_must_be_whole_sentences_or_lines(quote, section_text, real):
+    assert quote_is_real(quote, section_text) is real
+
+
+def test_ai_down_still_tells_the_member_what_to_do_about_stolen_money():
+    reply, _ = run(AiUnavailable("down"))
+    assert "block your card" in reply.text and "1930" in reply.text

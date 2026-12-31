@@ -11,18 +11,20 @@ from urllib.parse import urlsplit
 
 from dotenv import load_dotenv
 from fastapi import Depends, FastAPI, HTTPException, Request, Response, WebSocket, WebSocketDisconnect
+from fastapi.concurrency import run_in_threadpool
 from fastapi.responses import FileResponse, JSONResponse
 from fastapi.staticfiles import StaticFiles
 from pydantic import BaseModel
 
-from credassist.clean import MessageTooLong
+from credassist.clean import MessageTooLong, tidy
 
 from . import auth, demo, limits
-from .chat import ChatService
+from .chat import ChatService, TooMany
 from .db import Db
 from .live import Live
 
 ROOT = Path(__file__).parents[1]
+MAX_BODY = 16 * 1024  # a 1,000 character message is far smaller
 Role = Literal["member", "staff"]
 log = logging.getLogger("credassist")
 
@@ -42,7 +44,39 @@ def _same_site(headers) -> bool:
     return origin is None or urlsplit(origin).netloc == headers.get("host")
 
 
-def create_app(db: Db, engine, *, secure_cookies: bool = True, web_dir: Path = ROOT / "web" / "dist") -> FastAPI:
+class SmallBodies:
+    """Refuses a large request before the app reads it into memory."""
+
+    def __init__(self, app) -> None:
+        self.app = app
+
+    async def __call__(self, scope, receive, send):
+        if scope["type"] != "http":
+            return await self.app(scope, receive, send)
+        body, more = b"", True
+        while more:
+            message = await receive()
+            if message["type"] == "http.disconnect":
+                return
+            body += message.get("body", b"")
+            more = message.get("more_body", False)
+            if len(body) > MAX_BODY:
+                return await JSONResponse({"detail": "Too large"}, status_code=413)(scope, receive, send)
+        replayed = False
+
+        async def replay():
+            nonlocal replayed
+            if replayed:
+                return await receive()
+            replayed = True
+            return {"type": "http.request", "body": body, "more_body": False}
+
+        await self.app(scope, replay, send)
+
+
+def create_app(db: Db, engine, *, secure_cookies: bool = True, web_dir: Path = ROOT / "web" / "dist",
+               address_header: str | None = None) -> FastAPI:
+    """`address_header` is a header only the host's proxy can set, such as cf-connecting-ip."""
     live = Live()
     chats = ChatService(db, engine, live.changed)
 
@@ -78,14 +112,19 @@ def create_app(db: Db, engine, *, secure_cookies: bool = True, web_dir: Path = R
         response.set_cookie(role, token, httponly=True, samesite="lax", secure=secure_cookies,
                             max_age=demo.HOURS * 3600, path="/")
 
+    app.add_middleware(SmallBodies)
+
     def address(request: Request) -> str:
-        return request.client.host if request.client else "unknown"
+        trusted = address_header and request.headers.get(address_header)
+        return trusted or (request.client.host if request.client else "unknown")
 
     def send(action) -> None:
         try:
             action()
         except MessageTooLong as error:
             raise HTTPException(422, str(error)) from None
+        except TooMany as error:
+            raise HTTPException(429, str(error)) from None
 
     def case_or_404(staff: dict, case_id: int) -> dict:
         case = db.case(staff["space_id"], case_id)
@@ -108,9 +147,10 @@ def create_app(db: Db, engine, *, secure_cookies: bool = True, web_dir: Path = R
 
     @app.post("/api/login")
     def login(body: Login, request: Request, response: Response):
-        if not limits.may_sign_in(db, address(request)):
+        email = tidy(body.email).lower()
+        if not limits.may_sign_in(db, address(request), email):
             raise HTTPException(429, "Too many tries. Try again in an hour.")
-        user = db.user_by_email(body.email.strip().lower())
+        user = db.user_by_email(email)
         if not auth.check_password(body.password, user and user["password_hash"]):
             raise HTTPException(401, "Wrong email or password")
         set_cookie(response, user["role"], auth.start_session(db, user["id"], demo.HOURS))
@@ -132,10 +172,10 @@ def create_app(db: Db, engine, *, secure_cookies: bool = True, web_dir: Path = R
         return chats.view(member)
 
     @app.post("/api/chat/messages")
-    def member_message(body: Text, member: dict = Member):
-        if not body.text.strip():
+    def member_message(body: Text, request: Request, member: dict = Member):
+        if not tidy(body.text):
             raise HTTPException(422, "Type a question first.")
-        send(lambda: chats.member_message(member, body.text))
+        send(lambda: chats.member_message(member, body.text, address(request)))
         return chats.view(member)
 
     @app.post("/api/chat/person")
@@ -157,7 +197,7 @@ def create_app(db: Db, engine, *, secure_cookies: bool = True, web_dir: Path = R
         case = case_or_404(staff, case_id)
         if case["state"] == "closed":
             raise HTTPException(409, "This case is closed")
-        if not body.text.strip():
+        if not tidy(body.text):
             raise HTTPException(422, "Type a reply first.")
         send(lambda: chats.staff_reply(staff, case, body.text))
         return one_case(case_id, staff)
@@ -169,7 +209,8 @@ def create_app(db: Db, engine, *, secure_cookies: bool = True, web_dir: Path = R
 
     @app.websocket("/api/ws/{role}")
     async def socket(websocket: WebSocket, role: Role):
-        user = auth.user_for(db, websocket.cookies.get(role))
+        # off the event loop: a sleeping database must not stall every request
+        user = await run_in_threadpool(auth.user_for, db, websocket.cookies.get(role))
         if not _same_site(websocket.headers) or not user or user["role"] != role:
             await websocket.close(code=1008)
             return
@@ -211,4 +252,5 @@ def from_environment() -> FastAPI:
     except AiUnavailable as error:
         log.error("%s", error)
     engine = Engine(client, load_index(ROOT / "content", minilm()), settings.cutoff)
-    return create_app(Db(url), engine, secure_cookies=os.environ.get("INSECURE_COOKIES") != "1")
+    return create_app(Db(url), engine, secure_cookies=os.environ.get("INSECURE_COOKIES") != "1",
+                      address_header=os.environ.get("ADDRESS_HEADER"))

@@ -50,7 +50,7 @@
 - Interest calculated for actual number of days
 - Penalty deducted from earned interest
 - If penalty exceeds interest, only principal refunded
-- TDS deducted if applicable (if total interest > ₹40,000 per year)
+- Tax is deducted from the interest where income tax law requires it
 
 ## FD Interest Rates (Current)
 
@@ -69,10 +69,10 @@ Rates subject to change. Last updated: January 2026.
 
 ### Special FD Schemes
 
-**Tax Saver FD (80C)**
+**Tax Saver FD**
 - Tenure: 5 years (lock-in)
 - Interest rate: 7.25% p.a.
-- Tax deduction: Up to ₹1.5 lakhs under Section 80C
+- May qualify for an income tax deduction: check the current rules on the Income Tax Department website
 - No premature closure allowed
 - Loan against FD: Not available
 
@@ -113,17 +113,15 @@ Rates subject to change. Last updated: January 2026.
 5. **Reinvestment**: Auto-renewed with interest
 
 ## TDS (Tax Deducted at Source)
-- TDS rate: 10% (if PAN provided)
-- TDS rate: 20% (if PAN not provided)
-- TDS applicable if total interest > ₹40,000 per financial year
-- Senior citizens: Threshold ₹50,000
-- Form 15G/15H: Submit to avoid TDS if income below taxable limit
+TDS means tax taken from your interest before it reaches you.
+- We deduct it when your interest is above the limit set by income tax law
+- Keep your PAN updated with us
+- Check the current limits, rates and exemption forms on the Income Tax Department website: https://www.incometax.gov.in
 
 ## Loan Against FD
 - Loan amount: Up to 90% of FD value
 - Interest rate: FD rate + 2%
 - No processing fee
-- Instant approval
 - Repayment: Flexible, or adjusted from FD at maturity
 - FD remains active and earns interest
 

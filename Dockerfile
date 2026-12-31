@@ -24,4 +24,4 @@ COPY --from=web /web/dist web/dist
 
 RUN useradd --system app
 USER app
-CMD ["sh", "-c", "uvicorn --factory server.app:from_environment --host 0.0.0.0 --port ${PORT:-8000}"]
+CMD ["sh", "-c", "uvicorn --factory server.app:from_environment --host 0.0.0.0 --port ${PORT:-8000} --proxy-headers --forwarded-allow-ips='*'"]

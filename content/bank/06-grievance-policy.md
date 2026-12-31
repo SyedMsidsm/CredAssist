@@ -91,7 +91,7 @@ Who to contact when your complaint has had no reply: the Branch Manager.
 ## Complaint Categories and SLAs
 
 ### Category A: Critical (24-48 hours)
-These are handled within 24 to 48 hours.
+We first respond within 24 to 48 hours. A full investigation of a disputed transaction takes longer: see the transaction dispute guide.
 
 - Unauthorized transactions
 - Account access blocked

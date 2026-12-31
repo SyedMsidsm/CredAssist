@@ -64,12 +64,14 @@ You must provide **one** address proof from the following:
 
 ## Mobile Number Update
 
-### Primary Mobile Number
+### Additional Contact Number
+- This is a second number we can call. It does not receive OTPs.
 - **At Branch**: Instant update with ID proof
 - **Via Customer Service**: Call from registered number, verify OTP
-- **Net Banking**: Update and verify with OTP to old number
+- **Net Banking**: Update and verify with OTP to your registered number
 
 ### Registered Mobile Number Change
+The registered number receives your OTPs and alerts.
 - Must visit branch in person
 - Valid photo ID required
 - New number verified with test OTP
@@ -90,7 +92,6 @@ You must provide **one** address proof from the following:
 - Required for fixed deposits, loans, and high-value transactions
 
 ## Aadhaar Linking
-- Mandatory as per RBI guidelines
 - Link via: Branch, net banking, or mobile app
 - Aadhaar number and registered mobile required
 - OTP sent to Aadhaar-linked mobile

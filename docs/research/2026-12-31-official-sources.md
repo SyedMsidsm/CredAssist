@@ -135,10 +135,6 @@ https://www.crifscore.com/news-events/news/2020/december/free-credit-score-check
 - How long late payments or settled accounts stay on a report.
 - A clear "what to do first" order. Official pages list habits, not an order. The guides give an order as our own advice and say so.
 
-## Old bank policy claims that still need a check
+## Old bank policy claims
 
-These came across unchanged from the old project. The plan did not ask to change them.
-
-- Account policy: "Aadhaar Linking: Mandatory as per RBI guidelines". I doubt this is true.
-- Fixed deposit policy: TDS limits of ₹40,000 and ₹50,000 look out of date.
-- Fixed deposit policy: "80C" is an old tax section name and may have changed.
+The unchecked tax limits, the "80C" name and the Aadhaar "RBI" claim were removed on 31 December 2026, at Syed's request. The policies now point members to the Income Tax Department.

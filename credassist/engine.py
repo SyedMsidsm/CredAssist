@@ -14,10 +14,13 @@ from .search import SearchIndex
 HISTORY = 6  # messages sent to the AI
 
 ASK_SOMETHING = "Type a question and I'll help. For example: \"Why did my credit score drop?\""
+SAFETY = ("If money is missing or your card is lost, block your card now in the app: Cards > Block Card. "
+          "In a real emergency, call your own bank, then the cybercrime helpline on 1930.")
 WHAT_I_DO = "I can help with your credit score, loans, cards, deposits, address changes and complaints. What would you like to know?"
 TO_STAFF = "I'm not sure about this one, so I've passed it to a person. They'll reply here."
 ASKED_FOR_PERSON = "I've passed this to a person. They'll reply here."
-AI_DOWN = "The AI isn't available right now, so I've passed this to a person. They'll reply here."
+AI_DOWN = ("The AI isn't available right now, so I've passed this to a person. They'll reply here.\n\n"
+           + SAFETY)
 URGENT = (
     "I've passed this to a person as urgent. They'll reply here.\n\n"
     "While you wait:\n"
@@ -79,11 +82,19 @@ def _plain(text: str) -> str:
     return " ".join(text.split())
 
 
+def _runs(section_text: str) -> set[str]:
+    """Every run of whole sentences and lines, so a quote can't drop a "not" or a "no"."""
+    parts = []
+    for line in section_text.splitlines():
+        line = re.sub(r"^\s*\d+\.\s+", "", line)
+        parts += [p for p in re.split(r"(?<=[.!?])\s+", _plain(line)) if p]
+    return {" ".join(parts[i:j]).rstrip(".")
+            for i in range(len(parts)) for j in range(i + 1, len(parts) + 1)}
+
+
 def quote_is_real(quote: str, section_text: str) -> bool:
-    words = _plain(quote)
-    if len(words.split()) < 3:
-        return False
-    return re.search(rf"(?<!\w){re.escape(words)}(?!\w)", _plain(section_text)) is not None
+    words = _plain(quote).rstrip(".")
+    return len(words.split()) >= 3 and words in _runs(section_text)
 
 
 class Engine:
@@ -102,15 +113,24 @@ class Engine:
         except AiUnavailable:
             return Reply(AI_DOWN, staff_reason="ai_unavailable")
 
+    def is_urgent(self, history: list[Turn], message: str) -> bool:
+        """For a chat staff already have: only the sort step, to catch an emergency."""
+        try:
+            return self._sort(history, mask_private(message)).label == "urgent"
+        except AiUnavailable:
+            return False
+
+    def _sort(self, history: list[Turn], message: str) -> Sorted:
+        chat = "".join(f"{turn.role}: {mask_private(turn.text)}\n" for turn in history[-HISTORY:])
+        return self.ai.complete(prompts.SORT, f"Earlier chat:\n{chat}\nLatest message:\n{message}", Sorted)
+
     def summary(self, history: list[Turn]) -> str:
         """A short note for the staff screen. Raises AiUnavailable."""
         chat = "".join(f"{turn.role}: {mask_private(turn.text)}\n" for turn in history[-HISTORY:])
         return mask_private(self.ai.complete(prompts.SUMMARY, chat, Summary).summary.strip())
 
     def _reply(self, history: list[Turn], message: str) -> Reply:
-        chat = "".join(f"{turn.role}: {mask_private(turn.text)}\n" for turn in history[-HISTORY:])
-        sorted_ = self.ai.complete(
-            prompts.SORT, f"Earlier chat:\n{chat}\nLatest message:\n{message}", Sorted)
+        sorted_ = self._sort(history, message)
         if sorted_.label == "urgent":
             return Reply(URGENT, staff_reason="urgent")
         if sorted_.label == "wants_person":
