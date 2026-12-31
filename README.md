@@ -9,7 +9,7 @@ real account details.
 
 ## What works today
 
-The answer engine, in a terminal. The website (server, screens, hosting) is not built yet.
+The member chat, the staff screen and the demo, running on your own PC. It is not online yet.
 
 For each message the engine:
 
@@ -54,19 +54,36 @@ To stop keys being committed by mistake:
 git config core.hooksPath .githooks
 ```
 
+## Run the website
+
+This also needs Node 24 and Docker.
+
+```powershell
+docker run -d --name credassist-db -e POSTGRES_PASSWORD=postgres -p 127.0.0.1:55432:5432 postgres:17-alpine
+npm --prefix web ci
+npm --prefix web run build
+.venv\Scripts\python -m uvicorn --factory server.app:from_environment --env-file .env
+```
+
+In `.env`, set `DATABASE_URL` to `postgresql://postgres:postgres@localhost:55432/postgres` and
+`INSECURE_COOKIES` to `1`. Then open http://127.0.0.1:8000.
+
 ## Tests
 
 ```powershell
 .venv\Scripts\python -m pytest -q
 ```
 
-The tests use a fake AI, so they cost nothing.
+The tests use a fake AI, so they cost nothing. The server tests need the database above and are skipped
+without it.
 
 ## Where things are
 
 | Folder | What is in it |
 |---|---|
 | `credassist/` | the answer engine |
+| `server/` | the web API, database, logins and limits |
+| `web/` | the member chat and staff screen |
 | `content/` | the guides and their official sources |
 | `questions/` | the test questions |
 | `docs/` | the design, plans and research notes |

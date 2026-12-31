@@ -6,3 +6,5 @@ __pycache__/
 *.egg-info/
 .superpowers/
 .code-review-graph/
+node_modules/
+web/dist/

@@ -232,3 +232,11 @@ def test_socket_needs_a_session(new_client):
     with pytest.raises(WebSocketDisconnect):
         with new_client().websocket_connect("/api/ws/staff") as socket:
             socket.receive_json()
+
+
+def test_every_view_address_serves_the_web_app(db, engine, tmp_path):
+    (tmp_path / "index.html").write_text("<title>web app</title>", encoding="utf-8")
+    web = TestClient(create_app(db, engine, secure_cookies=False, web_dir=tmp_path))
+    for path in ("/", "/chat", "/staff"):
+        assert "web app" in web.get(path).text, path
+    assert web.get("/api/nothing").status_code == 404

@@ -23,7 +23,7 @@ def create(db: Db) -> tuple[str, str]:
     """Returns the session tokens for the member and the staff screen."""
     db.delete_old_demos()
     space = db.new_space(is_demo=True)
-    member = db.new_user(space, "member", "You")
+    member = db.new_user(space, "member", "Demo member (you)")
     staff = db.new_user(space, "staff", "Demo staff")
     for name, asked, answered, reason, summary, state, staff_said in SAMPLES:
         other = db.new_user(space, "member", name)

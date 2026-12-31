@@ -9,8 +9,9 @@ from pathlib import Path
 from typing import Literal
 from urllib.parse import urlsplit
 
+from dotenv import load_dotenv
 from fastapi import Depends, FastAPI, HTTPException, Request, Response, WebSocket, WebSocketDisconnect
-from fastapi.responses import JSONResponse
+from fastapi.responses import FileResponse, JSONResponse
 from fastapi.staticfiles import StaticFiles
 from pydantic import BaseModel
 
@@ -182,6 +183,11 @@ def create_app(db: Db, engine, *, secure_cookies: bool = True, web_dir: Path = R
             live.remove(websocket)
 
     if web_dir.is_dir():
+        @app.get("/chat")
+        @app.get("/staff")
+        def view():
+            return FileResponse(web_dir / "index.html")
+
         app.mount("/", StaticFiles(directory=web_dir, html=True), name="web")
     return app
 
@@ -190,8 +196,9 @@ def from_environment() -> FastAPI:
     from credassist.ai import AdaptionClient, AiUnavailable
     from credassist.engine import Engine
     from credassist.search import load_index, minilm
-    from credassist.settings import load_settings
+    from credassist.settings import ENV_FILE, load_settings
 
+    load_dotenv(ENV_FILE)  # for DATABASE_URL on a developer's PC; real variables win
     logging.basicConfig(level=logging.INFO, format="%(levelname)s %(name)s: %(message)s")
     settings = load_settings()
     url = os.environ.get("DATABASE_URL")

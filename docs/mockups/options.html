@@ -1,0 +1,111 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>CredAssist: three designs</title>
+<style>
+  body { margin: 0; padding: 24px; background: #d7d9dd; color: #111; font: 15px/1.45 system-ui, sans-serif; }
+  h1 { margin: 0 0 4px; font-size: 22px; }
+  h2 { margin: 36px 0 2px; font-size: 19px; }
+  p.note { margin: 0 0 12px; }
+  .pair { display: flex; flex-wrap: wrap; gap: 16px; align-items: stretch; }
+  .screen { background: var(--bg); color: var(--ink); font-family: var(--font); border: var(--frame); border-radius: var(--round); overflow: hidden; display: flex; flex-direction: column; }
+  .member { width: 370px; }
+  .staff { width: 720px; max-width: 100%; }
+  .bar { display: flex; justify-content: space-between; gap: 8px; padding: 12px 16px; background: var(--bar); color: var(--bar-ink); font-weight: 700; }
+  .bar small { font-weight: 400; }
+  .warn { padding: 6px 16px; font-size: 12px; background: var(--soft); }
+  .chat { padding: 16px; flex: 1; }
+  .me { margin: 0 0 14px auto; max-width: 80%; width: fit-content; padding: 10px 14px; border-radius: var(--bubble); background: var(--mine); color: var(--mine-ink); }
+  .answer { background: var(--card); border: var(--card-line); border-radius: var(--bubble); padding: 14px; }
+  .answer p { margin: 0 0 10px; }
+  .next { padding: 10px 12px; margin: 0 0 10px; background: var(--next); color: var(--next-ink); border-left: var(--next-bar); border-radius: var(--small); }
+  .next b { display: block; font-size: 13px; }
+  blockquote { margin: 0; padding: 0 0 0 12px; border-left: 3px solid var(--accent); font-family: var(--quote-font); }
+  cite { display: block; margin-top: 6px; font: 13px/1.4 var(--font); }
+  a { color: var(--link); }
+  .person { margin-top: 12px; }
+  button { font: inherit; font-weight: 600; min-height: 40px; padding: 8px 16px; border-radius: var(--small); border: 2px solid var(--accent); background: transparent; color: var(--accent); }
+  button.go { background: var(--accent); color: var(--on-accent); }
+  .send { display: flex; gap: 8px; padding: 12px 16px; border-top: var(--card-line); }
+  .send input { flex: 1; min-width: 0; font: inherit; padding: 8px 10px; border-radius: var(--small); border: 1px solid #8a8a8a; background: var(--card); color: var(--ink); }
+  .split { display: grid; grid-template-columns: minmax(0, 210px) minmax(0, 1fr); flex: 1; }
+  .staff .send { flex-wrap: wrap; }
+  .list { border-right: var(--card-line); }
+  .list h3 { margin: 12px 14px 6px; font-size: 13px; }
+  .row { padding: 10px 14px; border-top: var(--card-line); }
+  .row.on { background: var(--soft); box-shadow: inset 4px 0 0 var(--accent); }
+  .row span { display: block; font-size: 13px; }
+  .tag { display: inline-block; padding: 0 6px; margin-right: 6px; border-radius: 4px; background: var(--urgent); color: #fff; font-size: 12px; font-weight: 700; }
+  .case { display: flex; flex-direction: column; }
+  .case .chat h3 { margin: 0 0 6px; font-size: 16px; }
+  .summary { margin: 0 0 14px; padding: 10px 12px; background: var(--soft); border-radius: var(--small); }
+
+  /* A: Passbook */
+  .a { --font: "Segoe UI", system-ui, sans-serif; --quote-font: Georgia, serif; --bg: #faf6ec; --ink: #1f2a24; --bar: #14453a; --bar-ink: #fdf8ea; --soft: #f0e8d4; --mine: #14453a; --mine-ink: #fff; --card: #fffdf7; --card-line: 1px solid #ddd2b8; --next: #fbeec2; --next-ink: #3d3106; --next-bar: 4px solid #b8860b; --accent: #14453a; --on-accent: #fff; --link: #0b5b8a; --urgent: #a4231b; --round: 10px; --bubble: 10px; --small: 6px; --frame: 1px solid #b9ae93; }
+  /* B: Clear desk */
+  .b { --font: system-ui, sans-serif; --quote-font: system-ui, sans-serif; --bg: #fff; --ink: #172033; --bar: #fff; --bar-ink: #172033; --soft: #eef2f8; --mine: #2450d6; --mine-ink: #fff; --card: #fff; --card-line: 1px solid #dfe3ea; --next: #eef3ff; --next-ink: #172033; --next-bar: 4px solid #2450d6; --accent: #2450d6; --on-accent: #fff; --link: #2450d6; --urgent: #b42318; --round: 14px; --bubble: 16px; --small: 8px; --frame: 1px solid #c5cbd6; }
+  /* C: Big and bold */
+  .c { --font: Verdana, system-ui, sans-serif; --quote-font: Verdana, sans-serif; --bg: #fff; --ink: #000; --bar: #ffd60a; --bar-ink: #000; --soft: #fff3b0; --mine: #000; --mine-ink: #fff; --card: #fff; --card-line: 2px solid #000; --next: #ffd60a; --next-ink: #000; --next-bar: 6px solid #000; --accent: #000; --on-accent: #ffd60a; --link: #0033a0; --urgent: #c1121f; --round: 4px; --bubble: 4px; --small: 4px; --frame: 3px solid #000; }
+</style>
+</head>
+<body>
+<h1>Pick one: A, B or C</h1>
+<p class="note">Same content in all three. Only the look changes. You can also mix, for example "A, with B's buttons".</p>
+<div id="options"></div>
+
+<template id="screens">
+  <div class="screen member">
+    <div class="bar">CredAssist <small>Demo credit union</small></div>
+    <div class="warn">Not a real bank. Don't enter real account details. Messages go to Adaption Labs.</div>
+    <div class="chat">
+      <p class="me">I paid my EMI late last month. Will it hurt my score?</p>
+      <div class="answer">
+        <p>It can. Late or missed EMI payments, especially recent ones, are likely to pull your score down. An EMI is the fixed amount you pay on a loan each month.</p>
+        <div class="next"><b>Do this next</b>Set a reminder or an automatic payment.</div>
+        <blockquote>"Late or missed EMI payments, especially recent ones, are likely to pull your score down."
+          <cite>From our guide "What moves your score"<br>Official source: <a href="#">TransUnion CIBIL</a></cite></blockquote>
+      </div>
+      <div class="person"><button type="button">Talk to a person</button></div>
+    </div>
+    <div class="send"><input aria-label="Your question" placeholder="Ask about your credit score or account"><button type="button" class="go">Send</button></div>
+  </div>
+  <div class="screen staff">
+    <div class="bar">CredAssist staff <small>Demo credit union</small></div>
+    <div class="split">
+      <div class="list">
+        <h3>Waiting (2)</h3>
+        <div class="row on"><span><b class="tag">URGENT</b>1 min</span>Loan I don't recognise</div>
+        <div class="row"><span>4 min</span>Gold loan rate</div>
+        <h3>With staff (1)</h3>
+        <div class="row"><span>12 min</span>Address change status</div>
+        <h3>Closed (0)</h3>
+      </div>
+      <div class="case">
+        <div class="chat">
+          <h3><span class="tag">URGENT</span>Asha (sample)</h3>
+          <p class="summary">Member says their report shows a loan they never took.</p>
+          <p class="me">there is a loan on my report that i never took</p>
+          <div class="answer">I've passed this to a person as urgent. They'll reply here.</div>
+        </div>
+        <div class="send"><input aria-label="Your reply" placeholder="Write a reply"><button type="button" class="go">Send</button><button type="button">Close case</button></div>
+      </div>
+    </div>
+  </div>
+</template>
+
+<script>
+  const names = {
+    a: ["A. Passbook", "Warm paper and deep green. Feels like a bank book."],
+    b: ["B. Clear desk", "White and blue. Quiet, like most apps people know."],
+    c: ["C. Big and bold", "Black and yellow, thick lines. Easiest to read."],
+  };
+  const holder = document.getElementById("options");
+  for (const [key, [title, note]] of Object.entries(names)) {
+    holder.insertAdjacentHTML("beforeend", `<h2>${title}</h2><p class="note">${note}</p><div class="pair ${key}"></div>`);
+    holder.lastElementChild.append(document.getElementById("screens").content.cloneNode(true));
+  }
+</script>
+</body>
+</html>

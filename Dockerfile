@@ -1,3 +1,10 @@
+FROM node:24-alpine AS web
+WORKDIR /web
+COPY web/package.json web/package-lock.json ./
+RUN npm ci
+COPY web ./
+RUN npm run build
+
 FROM python:3.12-slim
 WORKDIR /app
 ENV PYTHONUNBUFFERED=1
@@ -13,6 +20,7 @@ ENV HF_HUB_OFFLINE=1
 
 COPY content content
 COPY scripts scripts
+COPY --from=web /web/dist web/dist
 
 RUN useradd --system app
 USER app
