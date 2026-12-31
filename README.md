@@ -9,7 +9,9 @@ real account details.
 
 ## What works today
 
-The member chat, the staff screen and the demo, running on your own PC. It is not online yet.
+The member chat, the staff screen and the demo. It is online at
+[credassist.onrender.com](https://credassist.onrender.com): press **Try the demo**. It runs on a free
+server, so the first visit after a quiet spell can take about a minute.
 
 For each message the engine:
 
