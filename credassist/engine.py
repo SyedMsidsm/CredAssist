@@ -45,6 +45,10 @@ class Answer(BaseModel):
     quotes: list[Quote]
 
 
+class Summary(BaseModel):
+    summary: str
+
+
 StaffReason = Literal["urgent", "asked_for_person", "not_covered", "ai_unavailable"]
 
 
@@ -97,6 +101,11 @@ class Engine:
             return self._reply(history, message)
         except AiUnavailable:
             return Reply(AI_DOWN, staff_reason="ai_unavailable")
+
+    def summary(self, history: list[Turn]) -> str:
+        """A short note for the staff screen. Raises AiUnavailable."""
+        chat = "".join(f"{turn.role}: {mask_private(turn.text)}\n" for turn in history[-HISTORY:])
+        return mask_private(self.ai.complete(prompts.SUMMARY, chat, Summary).summary.strip())
 
     def _reply(self, history: list[Turn], message: str) -> Reply:
         chat = "".join(f"{turn.role}: {mask_private(turn.text)}\n" for turn in history[-HISTORY:])

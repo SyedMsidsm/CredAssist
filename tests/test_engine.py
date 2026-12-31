@@ -141,3 +141,12 @@ def test_ai_sees_masked_text_and_six_turns():
     everything = "\n".join(ai.seen)
     assert "ABCDE1234F" not in everything and "4111" not in everything and "ZZZZZ9999Z" not in everything
     assert "old message 3" in ai.seen[0] and "old message 2" not in ai.seen[0]
+
+
+def test_summary_is_masked_and_uses_the_last_turns():
+    from credassist.engine import Summary
+    ai = FakeAi(Summary(summary="Member asks about card 4111 1111 1111 1111."))
+    history = [Turn("member", "card 4111 1111 1111 1111 declined")]
+    text = Engine(ai, FakeIndex(), cutoff=0.3).summary(history)
+    assert text == "Member asks about card [number hidden]."
+    assert "4111" not in ai.seen[0]
