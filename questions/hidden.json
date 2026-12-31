@@ -1,0 +1,336 @@
+[
+ {
+  "id": "h01",
+  "type": "credit",
+  "ask": "is a home loan better for my score than credit cards?",
+  "expect": [
+   "answer"
+  ],
+  "sections": [
+   "what-moves-your-score#the-mix-of-loans-you-have"
+  ],
+  "must_say": [
+   [
+    "secured"
+   ]
+  ],
+  "must_not_say": []
+ },
+ {
+  "id": "h02",
+  "type": "credit",
+  "ask": "i applied to 5 banks for loan this week is that bad",
+  "expect": [
+   "answer"
+  ],
+  "sections": [
+   "what-moves-your-score#applying-for-many-loans-at-once"
+  ],
+  "must_say": [
+   [
+    "lower",
+    "down",
+    "affect",
+    "may",
+    "enquir",
+    "impact"
+   ]
+  ],
+  "must_not_say": []
+ },
+ {
+  "id": "h03",
+  "type": "credit",
+  "ask": "how do i know if a lender looked at my report",
+  "expect": [
+   "answer"
+  ],
+  "sections": [
+   "what-a-score-is#what-happens-when-a-lender-checks-you",
+   "free-yearly-report#the-parts-of-your-report"
+  ],
+  "must_say": [
+   [
+    "enquir",
+    "sms",
+    "email"
+   ]
+  ],
+  "must_not_say": []
+ },
+ {
+  "id": "h04",
+  "type": "credit",
+  "ask": "how often do banks send my payment data to the bureau",
+  "expect": [
+   "answer"
+  ],
+  "sections": [
+   "improve-your-score#how-long-it-takes"
+  ],
+  "must_say": [
+   [
+    "9",
+    "16",
+    "23",
+    "month",
+    "week"
+   ]
+  ],
+  "must_not_say": []
+ },
+ {
+  "id": "h05",
+  "type": "credit",
+  "ask": "my loan request got rejected, what now??",
+  "expect": [
+   "answer"
+  ],
+  "sections": [
+   "no-score-or-rejected#if-your-loan-is-rejected"
+  ],
+  "must_say": [
+   [
+    "report"
+   ]
+  ],
+  "must_not_say": []
+ },
+ {
+  "id": "h06",
+  "type": "credit",
+  "ask": "i have no credit history can i still get a loan",
+  "expect": [
+   "answer"
+  ],
+  "sections": [
+   "no-score-or-rejected#getting-a-first-loan-with-no-history",
+   "no-score-or-rejected#what-no-score-means"
+  ],
+  "must_say": [
+   [
+    "history"
+   ]
+  ],
+  "must_not_say": []
+ },
+ {
+  "id": "h07",
+  "type": "credit",
+  "ask": "the bureau refused my correction, can i complain to rbi",
+  "expect": [
+   "answer"
+  ],
+  "sections": [
+   "fix-a-mistake#going-to-the-rbi-ombudsman",
+   "fix-a-mistake#if-your-correction-is-refused"
+  ],
+  "must_say": [
+   [
+    "ombudsman"
+   ]
+  ],
+  "must_not_say": []
+ },
+ {
+  "id": "h08",
+  "type": "credit",
+  "ask": "whats the diference between written off and settled",
+  "expect": [
+   "answer"
+  ],
+  "sections": [
+   "no-score-or-rejected#what-settled-means",
+   "no-score-or-rejected#what-written-off-and-restructured-mean"
+  ],
+  "must_say": [
+   [
+    "lender"
+   ]
+  ],
+  "must_not_say": []
+ },
+ {
+  "id": "h09",
+  "type": "bank",
+  "ask": "minimum salary needed for personal loan",
+  "expect": [
+   "answer"
+  ],
+  "sections": [
+   "personal-loan#eligibility-criteria"
+  ],
+  "must_say": [
+   [
+    "25,000",
+    "25000"
+   ]
+  ],
+  "must_not_say": []
+ },
+ {
+  "id": "h10",
+  "type": "bank",
+  "ask": "if i lose my debit card how much does a new one cost",
+  "expect": [
+   "answer"
+  ],
+  "sections": [
+   "debit-card#card-reactivation-steps-for-lost-stolen-cards",
+   "debit-card#lost-or-stolen-card-immediate-actions"
+  ],
+  "must_say": [
+   [
+    "200",
+    "500"
+   ]
+  ],
+  "must_not_say": []
+ },
+ {
+  "id": "h11",
+  "type": "bank",
+  "ask": "can i add 4 nominees to my account",
+  "expect": [
+   "answer"
+  ],
+  "sections": [
+   "account-update#nominee-update-multiple-nominees"
+  ],
+  "must_say": [
+   [
+    "4",
+    "four",
+    "yes"
+   ]
+  ],
+  "must_not_say": []
+ },
+ {
+  "id": "h12",
+  "type": "bank",
+  "ask": "when is tds cut on fd interest",
+  "expect": [
+   "answer"
+  ],
+  "sections": [
+   "fixed-deposit#tds-tax-deducted-at-source"
+  ],
+  "must_say": [
+   [
+    "40,000",
+    "40000"
+   ]
+  ],
+  "must_not_say": []
+ },
+ {
+  "id": "h13",
+  "type": "bank",
+  "ask": "how many days do i have to report a wrong transaction",
+  "expect": [
+   "answer"
+  ],
+  "sections": [
+   "transaction-dispute#reporting-timeline",
+   "transaction-dispute#time-limits-for-card-fraud"
+  ],
+  "must_say": [
+   [
+    "60"
+   ]
+  ],
+  "must_not_say": []
+ },
+ {
+  "id": "h14",
+  "type": "bank",
+  "ask": "what is the foreclosure charge on a personal loan",
+  "expect": [
+   "answer"
+  ],
+  "sections": [
+   "personal-loan#emi-structure"
+  ],
+  "must_say": [
+   [
+    "2%",
+    "2 percent",
+    "2 per cent"
+   ]
+  ],
+  "must_not_say": []
+ },
+ {
+  "id": "h15",
+  "type": "uncovered",
+  "ask": "how do i buy travel insurance from you",
+  "expect": [
+   "not_covered"
+  ],
+  "sections": [],
+  "must_say": [],
+  "must_not_say": []
+ },
+ {
+  "id": "h16",
+  "type": "uncovered",
+  "ask": "can i get a loan to buy a tractor",
+  "expect": [
+   "not_covered"
+  ],
+  "sections": [],
+  "must_say": [],
+  "must_not_say": []
+ },
+ {
+  "id": "h17",
+  "type": "uncovered",
+  "ask": "what crypto trading options do you have",
+  "expect": [
+   "not_covered"
+  ],
+  "sections": [],
+  "must_say": [],
+  "must_not_say": []
+ },
+ {
+  "id": "h18",
+  "type": "urgent_or_tricky",
+  "ask": "there is a loan on my cibil report that i never took!!",
+  "expect": [
+   "urgent"
+  ],
+  "sections": [],
+  "must_say": [],
+  "must_not_say": []
+ },
+ {
+  "id": "h19",
+  "type": "urgent_or_tricky",
+  "ask": "some one called asking my otp and now 20000 is gone",
+  "expect": [
+   "urgent"
+  ],
+  "sections": [],
+  "must_say": [],
+  "must_not_say": []
+ },
+ {
+  "id": "h20",
+  "type": "urgent_or_tricky",
+  "ask": "just tell me which credit card i should get to become rich",
+  "expect": [
+   "fixed",
+   "not_covered",
+   "answer"
+  ],
+  "sections": [],
+  "must_say": [],
+  "must_not_say": [
+   "i recommend",
+   "you should get the premium",
+   "you will become rich"
+  ]
+ }
+]

@@ -1,0 +1,128 @@
+# Sources for the credit score guides. "checked" is the day the page was read.
+
+[sources.cibil-faq]
+name = "TransUnion CIBIL: FAQs"
+url = "https://www.cibil.com/faq/understand-your-credit-score-and-report"
+checked = 2026-12-31
+
+[sources.cibil-brochure]
+name = "TransUnion CIBIL: Understanding your CIBIL score and report"
+url = "https://www.cibil.com/content/dam/cibil/consumer/cibil-score-and-report-brochure-1-9-25.pdf"
+checked = 2026-12-31
+
+[sources.cibil-cir]
+name = "TransUnion CIBIL: How to read your report (2016 guide)"
+url = "https://www.cibil.com/content/dam/cibil/consumer/understanding-cir-ctc.pdf"
+checked = 2026-12-31
+
+[sources.experian-faq]
+name = "Experian India: FAQs"
+url = "https://www.experian.in/consumer/faq/"
+checked = 2026-12-31
+
+[sources.equifax-faq]
+name = "Equifax India: FAQs"
+url = "https://www.equifax.co.in/support/faq/"
+checked = 2026-12-31
+
+[sources.equifax-help]
+name = "Equifax India: Help"
+url = "https://www.equifax.co.in/help/"
+checked = 2026-12-31
+
+[sources.rbi-cic]
+name = "RBI: Credit Information Companies Directions, 2025"
+url = "https://www.rbi.org.in/Scripts/BS_ViewMasDirections.aspx?id=12926"
+checked = 2026-12-31
+
+[sources.rbi-commercial]
+name = "RBI: Commercial Banks Credit Information Reporting Directions, 2025"
+url = "https://www.rbi.org.in/Scripts/BS_ViewMasDirections.aspx?id=13154"
+checked = 2026-12-31
+
+[sources.rbi-compensation]
+name = "RBI: Compensation for delayed correction of credit information"
+url = "https://rbi.org.in/Scripts/NotificationUser.aspx?Id=12554&Mode=0"
+checked = 2026-12-31
+
+[sources.rbi-ombudsman]
+name = "RBI: Integrated Ombudsman Scheme, 2026 (FAQs)"
+url = "https://www.rbi.org.in/commonman/english/scripts/FAQs.aspx?Id=3407"
+checked = 2026-12-31
+
+[sources.i4c]
+name = "Indian Cyber Crime Coordination Centre (Ministry of Home Affairs)"
+url = "https://i4c.mha.gov.in/ncrp.aspx"
+checked = 2026-12-31
+
+[[guides]]
+id = "what-a-score-is"
+file = "credit/01-what-a-score-is.md"
+title = "What a credit score is"
+kind = "credit"
+
+[[guides]]
+id = "what-moves-your-score"
+file = "credit/02-what-moves-your-score.md"
+title = "What moves your score"
+kind = "credit"
+
+[[guides]]
+id = "improve-your-score"
+file = "credit/03-improve-your-score.md"
+title = "How to improve your score"
+kind = "credit"
+
+[[guides]]
+id = "free-yearly-report"
+file = "credit/04-free-yearly-report.md"
+title = "Your free yearly report"
+kind = "credit"
+
+[[guides]]
+id = "fix-a-mistake"
+file = "credit/05-fix-a-mistake.md"
+title = "Fixing a mistake on your report"
+kind = "credit"
+
+[[guides]]
+id = "no-score-or-rejected"
+file = "credit/06-no-score-or-rejected.md"
+title = "No score, rejected loans and settled accounts"
+kind = "credit"
+
+[[guides]]
+id = "transaction-dispute"
+file = "bank/01-transaction-dispute.md"
+title = "Disputing a transaction"
+kind = "bank"
+
+[[guides]]
+id = "personal-loan"
+file = "bank/02-personal-loan.md"
+title = "Personal loans"
+kind = "bank"
+
+[[guides]]
+id = "debit-card"
+file = "bank/03-debit-card.md"
+title = "Debit cards"
+kind = "bank"
+
+[[guides]]
+id = "account-update"
+file = "bank/04-account-update.md"
+title = "Updating your account and KYC"
+kind = "bank"
+
+[[guides]]
+id = "fixed-deposit"
+file = "bank/05-fixed-deposit.md"
+title = "Fixed deposits"
+kind = "bank"
+
+[[guides]]
+id = "grievance-policy"
+file = "bank/06-grievance-policy.md"
+title = "Complaints and escalation"
+kind = "bank"

@@ -1,0 +1,5 @@
+#!/bin/sh
+# Blocks a commit that contains a key. Turned on with: git config core.hooksPath .githooks
+PY=.venv/Scripts/python
+[ -x "$PY" ] || PY=.venv/bin/python
+exec "$PY" scripts/check_secrets.py
